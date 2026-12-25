@@ -1,0 +1,290 @@
+{
+  "sourceLanguage": "it",
+  "strings": {
+    "CFBundleName": {
+      "comment": "Bundle name",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portal"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portal"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portal"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portal"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portal"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portal"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portal"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portal"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portal"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portal"
+          }
+        }
+      }
+    },
+    "Measure": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für die Messung von Strecke und Durchschnittstempo wird während der Sitzung der genaue Standort benötigt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measuring distance and average speed needs precise location during the session."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medir la distancia y la velocidad media requiere la ubicación exacta durante la sesión."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mesure de la distance et de la vitesse moyenne nécessite la position exacte pendant la session."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A távolság és az átlagsebesség méréséhez a munkamenet alatt pontos hely szükséges."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "距離と平均速度の計測には、セッション中の正確な位置情報が必要です。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voor het meten van afstand en gemiddelde snelheid is tijdens de sessie je exacte locatie nodig."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Măsurarea distanței și a vitezei medii necesită locația exactă în timpul sesiunii."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesafe ve ortalama hız ölçümü, oturum boyunca kesin konum gerektirir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测量距离和平均速度时需要精确位置。"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per contare i chilometri e calcolare la media ci serve la posizione precisa, almeno mentre misuri."
+          }
+        }
+      }
+    },
+    "NSLocationAlwaysAndWhenInUseUsageDescription": {
+      "comment": "Privacy - Location Always and When In Use Usage Description",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit „Immer“ kann Portal die Messung starten, wenn sich das iPhone mit CarPlay verbindet, auch bei gesperrtem Bildschirm."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With Always, Portal can start measuring when the iPhone connects to CarPlay, even when the screen is locked."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con Siempre, Portal puede iniciar la medición cuando el iPhone se conecta a CarPlay, incluso con la pantalla bloqueada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec Toujours, Portal peut démarrer la mesure quand l’iPhone se connecte à CarPlay, même écran verrouillé."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Mindig beállítással a Portal akkor is elindíthatja a mérést, amikor az iPhone a CarPlayhez csatlakozik, zárolt képernyőn is."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con Sempre, la misura può partire quando colleghi l’iPhone a CarPlay, anche a schermo bloccato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「常に」にすると、画面がロックされていてもiPhoneがCarPlayに接続したときにPortalが計測を開始できます。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Met Altijd kan Portal de meting starten wanneer de iPhone verbinding maakt met CarPlay, ook als het scherm vergrendeld is."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cu Întotdeauna, Portal poate porni măsurarea când iPhone-ul se conectează la CarPlay, chiar și cu ecranul blocat."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her Zaman ile Portal, iPhone CarPlay’e bağlandığında ekran kilitliyken bile ölçümü başlatabilir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设为“始终”后，iPhone 连接 CarPlay 时即可开始测量，锁屏时也行。"
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "comment": "Privacy - Location When In Use Usage Description",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portal verwendet deinen Standort während einer Messung, um Strecke und GPS-Durchschnittstempo zu berechnen, auch bei gesperrtem Bildschirm."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portal uses your location during a measurement to work out distance and GPS average speed, even when the screen is locked."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portal usa tu ubicación durante una medición para calcular la distancia y la velocidad media GPS, incluso con la pantalla bloqueada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portal utilise votre position pendant une mesure pour calculer la distance et la vitesse moyenne GPS, même écran verrouillé."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Portal mérés közben a helyzetedet használja a távolság és a GPS-átlagsebesség kiszámításához, zárolt képernyőn is."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ci serve per contare i chilometri e calcolare la tua velocità media mentre misuri, anche a schermo bloccato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portalは計測中、画面がロックされていても距離とGPS平均速度を計算するために位置情報を使います。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portal gebruikt je locatie tijdens een meting om de afstand en de gemiddelde gps-snelheid te berekenen, ook als het scherm vergrendeld is."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portal folosește locația în timpul unei măsurări pentru a calcula distanța și viteza medie GPS, chiar și cu ecranul blocat."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portal, ölçüm sırasında ekran kilitliyken bile mesafeyi ve GPS ortalama hızını hesaplamak için konumunuzu kullanır."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测量时，Portal 使用你的位置计算行驶距离和 GPS 平均速度，锁屏时也会继续。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

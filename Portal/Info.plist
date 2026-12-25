@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CADisableMinimumFrameDurationOnPhone</key><true/>
+<key>NSSupportsLiveActivities</key><true/>
+<key>NSSupportsLiveActivitiesFrequentUpdates</key><true/>
+<key>NSAppTransportSecurity</key><dict><key>NSExceptionDomains</key><dict><key>velox.mit.gov.it</key><dict><key>NSExceptionMinimumTLSVersion</key><string>TLSv1.2</string></dict></dict></dict>
+<key>UIBackgroundModes</key><array><string>location</string></array>
+<key>NSLocationWhenInUseUsageDescription</key><string>Ci serve per contare i chilometri e calcolare la tua velocità media mentre misuri, anche a schermo bloccato.</string>
+<key>NSLocationAlwaysAndWhenInUseUsageDescription</key><string>Con Sempre, la misura può partire quando colleghi l’iPhone a CarPlay, anche a schermo bloccato.</string>
+<key>NSLocationTemporaryUsageDescriptionDictionary</key><dict><key>Measure</key><string>Per contare i chilometri e calcolare la media ci serve la posizione precisa, almeno mentre misuri.</string></dict>
+<key>UILaunchScreen</key><dict><key>UIColorName</key><string>LaunchBackground</string></dict>
+</dict></plist>

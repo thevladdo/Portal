@@ -1,0 +1,5 @@
+// Signing and bundle identifier for your own builds.
+// Copy Local.xcconfig.example to Local.xcconfig (ignored by git) and set your Apple team there.
+PORTAL_BUNDLE_ID = com.portalapp.ios
+DEVELOPMENT_TEAM =
+#include? "Local.xcconfig"

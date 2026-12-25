@@ -1,0 +1,11 @@
+.DS_Store
+.build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+/wip-docs/
+
+# Local signing and Python caches
+/Config/Local.xcconfig
+__pycache__/
+*.pyc
