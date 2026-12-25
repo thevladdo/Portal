@@ -1,8 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: light)" srcset="docs/images/icon-light.png">
-    <img src="docs/images/icon.png" width="128" alt="Portal, average speed app for iPhone: icon">
-  </picture>
+  <img src="docs/images/banner.svg" width="100%" alt="Portal. Your average speed, live as you drive. Made for Italy’s average-speed cameras, on iPhone and CarPlay.">
 </p>
 
 <h1 align="center">Portal: live average speed for iPhone and CarPlay</h1>
@@ -272,7 +269,7 @@ Fails if a string the compiler extracts is missing from the String Catalogs, or 
 swift Tools/icon.swift
 ```
 
-Draws the light, dark and tinted app icons into the asset catalogue. The images on this page are screenshots taken by `testScreenshots` and framed with [Shots](https://shots.so). `Tools/images.swift` rounds their corners, and the top of the file explains how to make them. `docs/images/social-preview.jpg` is the picture GitHub shows when you share the link.
+Draws the light, dark and tinted app icons into the asset catalogue. The images on this page are screenshots taken by `testScreenshots` and framed with [Shots](https://shots.so). `Tools/images.swift` rounds their corners, and the top of the file explains how to make them. `docs/images/banner.svg` is the animated header, with its text already turned into outlines, and `docs/images/social-preview.jpg` is the picture GitHub shows when you share the link.
 
 ### Section catalogue
 

@@ -27,4 +27,4 @@ Source: Ministero delle Imprese e del Made in Italy, the Italian Ministry of Ent
 
 ## README images
 
-The phone frames in `docs/images` come from [Shots](https://shots.so) and are subject to its [terms](https://shots.so/terms). The text in `social-preview.jpg` is set in [Archivo](https://fonts.google.com/specimen/Archivo), under the [SIL Open Font License](https://openfontlicense.org). The screens inside them are Portal's and fall under Portal's license.
+The phone frames in `docs/images` come from [Shots](https://shots.so) and are subject to its [terms](https://shots.so/terms). The text in `social-preview.jpg` is set in [Archivo](https://fonts.google.com/specimen/Archivo), and the text in `banner.svg` in [Geist](https://github.com/vercel/geist-font), both under the [SIL Open Font License](https://openfontlicense.org). The screens inside them are Portal's and fall under Portal's license.
