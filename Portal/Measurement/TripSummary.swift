@@ -9,7 +9,7 @@ struct TripSummary: Codable, Identifiable {
     let routes: [RouteResult]
 
     init(trip: Trip, ended: Date) {
-        total = IntervalResult(start: trip.start, end: ended, meters: trip.totalMeters, measured: trip.lastFix != nil)
+        total = IntervalResult(start: trip.began, end: ended, meters: trip.totalMeters, measured: trip.lastFix != nil)
         partial = trip.partial || trip.interrupted || trip.lastFix.map { ended.timeIntervalSince($0) > 15 } == true
         mode = trip.mode ?? .manual
         intervals = trip.intervals

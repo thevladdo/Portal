@@ -10,6 +10,10 @@ struct CalibrationPage: View {
     @State private var odd: CalibrationPoint?
     @FocusState private var editing: Bool
     private func number(_ value: Double) -> String { value.formatted(.number.precision(.fractionLength(1))) }
+    /// Whole km/h, decimals dropped: a dashboard shows no decimals, and a figure that changes every second can't be matched to it.
+    private func gps(at date: Date) -> Double? {
+        session.speeds.average(at: date).map { $0.rounded(.down) }.flatMap { $0 >= 1 ? $0 : nil }
+    }
     var body: some View {
         let points = garage.current.fitted
         let line = garage.current.calibration
@@ -18,9 +22,10 @@ struct CalibrationPage: View {
                 VStack(spacing: 16) {
                     CalibrationChart(points: points, line: line).frame(height: 226)
                     HStack(spacing: 3) {
-                        let gps = session.speeds.average(at: context.date)
+                        let gps = gps(at: context.date)
                         PortalCell(
-                            title: "GPS · media 5 s", value: gps.map(number) ?? String(localized: "In attesa"), size: gps == nil ? 20 : 30,
+                            title: "GPS · media 5 s", value: gps.map { $0.formatted() } ?? String(localized: "In attesa"),
+                            size: gps == nil ? 20 : 30,
                             corners: .portalLeading, stretch: true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Cruscotto in km/h").font(.footnote.weight(.medium)).opacity(0.7).lineLimit(1).minimumScaleFactor(0.7)
@@ -42,10 +47,12 @@ struct CalibrationPage: View {
             }
         } content: {
             TimelineView(.periodic(from: .now, by: 1)) { context in
-                let gps = session.speeds.average(at: context.date)
+                let gps = gps(at: context.date)
+                // Read even without a speed: skipped by a short circuit, a number typed while waiting would never enable the button.
+                let typed = dashboardValue
                 VStack(alignment: .leading, spacing: 10) {
                     Button("Salva punto") {
-                        guard let current = session.speeds.average(at: .now), let value = dashboardValue else { return }
+                        guard let current = self.gps(at: .now), let value = dashboardValue else { return }
                         if Vehicle.plausible(gps: current, dashboard: value) {
                             save(gps: current, dashboard: value)
                         } else {
@@ -53,7 +60,7 @@ struct CalibrationPage: View {
                             odd = CalibrationPoint(gps: current, dashboard: value)
                         }
                     }
-                    .buttonStyle(PortalPrimaryButton()).disabled(gps == nil || dashboardValue == nil || points.count >= Vehicle.maxPoints)
+                    .buttonStyle(PortalPrimaryButton()).disabled(gps == nil || typed == nil || points.count >= Vehicle.maxPoints)
                     .padding(.horizontal, 8)
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Scrivi la velocità che segna il cruscotto e tocca Salva punto. Se guidi tu, ci pensa il passeggero.")
@@ -93,7 +100,9 @@ struct CalibrationPage: View {
                 }.padding(.trailing, 12).padding(.bottom, 4)
                 ForEach(points.sorted { $0.gps < $1.gps }) { point in
                     HStack(spacing: 10) {
-                        Text("GPS \(number(point.gps)) → cruscotto \(point.dashboard.formatted(.number)) km/h").font(.callout)
+                        Text(
+                            "GPS \(point.gps.formatted(.number.precision(.fractionLength(0...1)))) → cruscotto \(point.dashboard.formatted(.number)) km/h"
+                        ).font(.callout)
                             .lineLimit(1).minimumScaleFactor(0.7)
                         Spacer(minLength: 0)
                         Text((point.dashboard / point.gps - 1).formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always())))
@@ -164,7 +173,7 @@ struct CalibrationPage: View {
             Button("Salva lo stesso") { save(gps: point.gps, dashboard: point.dashboard) }
         } message: { point in
             Text(
-                "Cruscotto \(point.dashboard.formatted(.number)), GPS \(number(point.gps)) km/h. Di solito il cruscotto segna appena più del GPS, e un punto sbagliato sposta tutta la calibrazione."
+                "Cruscotto \(point.dashboard.formatted(.number)), GPS \(point.gps.formatted()) km/h. Di solito il cruscotto segna appena più del GPS, e un punto sbagliato sposta tutta la calibrazione."
             )
         }
         .confirmationDialog(

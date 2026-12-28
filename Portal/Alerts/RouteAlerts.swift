@@ -28,7 +28,7 @@ final class RouteAlerts: NSObject, UNUserNotificationCenterDelegate {
     /// a new Live Activity while Portal runs in the background.
     func sync(
         _ route: RouteMeasure?, name: String, session: UUID?, inSection: Bool, alert: Bool = false, estimated: Bool = false,
-        meters: Double? = nil, progress: Double? = nil
+        meters: Double? = nil, progress: Double? = nil, parked: Bool = false
     ) {
         if let current = activity, current.activityState == .ended || current.activityState == .dismissed {
             activity = nil
@@ -56,7 +56,7 @@ final class RouteAlerts: NSObject, UNUserNotificationCenterDelegate {
             banner: banner?.text, inSection: inSection, title: name, bannerUntil: banner?.until, calibrated: line != nil,
             bannerAverage: banner?.average.map(scaled), estimated: estimated, meters: meters,
             remaining: progress.flatMap { share in route.section.map { $0.length * (1 - share) } }, progress: progress,
-            started: route.start)
+            started: route.start, parked: parked)
         let stale = [route.sampleTime?.addingTimeInterval(15), banner?.until].compactMap { $0 }.min()
         let content = ActivityContent(state: state, staleDate: stale)
         if activity == nil, ActivityAuthorizationInfo().areActivitiesEnabled {
@@ -77,7 +77,7 @@ final class RouteAlerts: NSObject, UNUserNotificationCenterDelegate {
         guard
             audible || lastState == nil || state.above != lastState?.above || (state.average == nil) != (lastState?.average == nil)
                 || state.banner != lastState?.banner || state.title != lastState?.title || state.inSection != lastState?.inSection
-                || state.estimated != lastState?.estimated
+                || state.estimated != lastState?.estimated || state.parked != lastState?.parked
                 || elapsed >= 8
         else { return }
         lastState = state

@@ -71,6 +71,8 @@ private struct Reading {
         // Whole sentences per scale: word order differs between languages.
         if let banner {
             status = banner
+        } else if state.parked == true {
+            status = String(localized: "Partiamo sopra i 10 km/h")
         } else if waiting {
             status = String(localized: "Aspettiamo il GPS")
         } else if state.above {

@@ -191,6 +191,101 @@ final class PortalFlowTests: XCTestCase {
         XCTAssertFalse(app.buttons["Modifica"].exists)
     }
 
+    @MainActor private var latitude = 44.0
+    /// Moves the simulated iPhone north, one fix a second.
+    @MainActor
+    private func drive(_ metresPerSecond: Double, seconds: Int) {
+        for _ in 0..<seconds {
+            latitude += metresPerSecond / 111_111
+            XCUIDevice.shared.location = XCUILocation(
+                location: CLLocation(
+                    coordinate: .init(latitude: latitude, longitude: 11), altitude: 0, horizontalAccuracy: 5, verticalAccuracy: 5,
+                    course: 0, speed: metresPerSecond, timestamp: .now))
+            sleep(1)
+        }
+    }
+
+    /// While a drive is measured the calibration has a speed too, in whole km/h: 25.7 is saved as 25.
+    @MainActor
+    func testCalibrationWhileDriving() throws {
+        let app = XCUIApplication()
+        app.resetAuthorizationStatus(for: .location)
+        app.launchEnvironment["PORTAL_TEST_SUITE"] = "calibration"
+        app.launchArguments = ["--fresh-store", "-portal.onboarded", "YES", "-AppleLanguages", "(it)"]
+        drive(0, seconds: 1)
+        defer { XCUIDevice.shared.location = nil }
+        app.launch()
+        waitUntilReady(app.buttons["Avvia misura"])
+        settleIcon()
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons.matching(
+            NSPredicate(format: "label MATCHES[cd] %@", ".*(quando|mentre|while using|when using).*")
+        ).firstMatch
+        // After a reset iOS sometimes asks before the app does.
+        if !allow.waitForExistence(timeout: 2) { app.buttons["Avvia misura"].tap() }
+        XCTAssertTrue(allow.waitForExistence(timeout: 10))
+        allow.tap()
+        if !app.buttons["Reset"].waitForExistence(timeout: 3) { app.buttons["Avvia misura"].tap() }
+        waitUntilReady(app.buttons["Reset"])
+        app.buttons["Impostazioni"].tap()
+        let calibration = app.buttons["Calibrazione tachimetro"]
+        reach(calibration, app)
+        calibration.tap()
+        let field = app.textFields["Cruscotto in km/h"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        // Typed before any speed arrives, as while waiting for GPS.
+        field.typeText("30")
+        drive(25.7 / 3.6, seconds: 8)
+        app.buttons["Salva punto"].tap()
+        XCTAssertTrue(app.staticTexts["GPS 25 → cruscotto 30 km/h"].waitForExistence(timeout: 5), app.debugDescription)
+    }
+
+    /// CarPlay connects with the car parked: the average waits for 10 km/h, and stopping before then leaves no drive behind.
+    @MainActor
+    func testCarPlayWaitsForTenKmh() throws {
+        let app = XCUIApplication()
+        app.resetAuthorizationStatus(for: .location)
+        app.launchEnvironment["PORTAL_TEST_SUITE"] = "carplay"
+        app.launchArguments = ["--fresh-store", "-portal.onboarded", "YES", "-portal.carConnected", "YES", "-AppleLanguages", "(it)"]
+        drive(0, seconds: 1)
+        defer { XCUIDevice.shared.location = nil }
+        app.launch()
+        let start = app.buttons["Avvia misura"]
+        waitUntilReady(start)
+        settleIcon()
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons.matching(
+            NSPredicate(format: "label MATCHES[cd] %@", ".*(quando|mentre|while using|when using).*")
+        ).firstMatch
+        // After a reset iOS sometimes asks before the app does.
+        if !allow.waitForExistence(timeout: 2) { app.buttons["Avvia misura"].tap() }
+        XCTAssertTrue(allow.waitForExistence(timeout: 10))
+        allow.tap()
+        let waiting = app.staticTexts["Partiamo sopra i 10 km/h"]
+        XCTAssertTrue(waiting.waitForExistence(timeout: 10), app.debugDescription)
+        drive(1.4, seconds: 6)
+        XCTAssertTrue(waiting.exists, "5 km/h is not a drive yet")
+        XCTAssertFalse(app.buttons["Reset"].isEnabled)
+        app.buttons["Termina"].tap()
+        app.buttons.matching(identifier: "Termina").allElementsBoundByIndex.last?.tap()
+        waitUntilReady(start)
+        XCTAssertTrue(start.isHittable)
+        app.buttons["Storico dei viaggi"].tap()
+        XCTAssertTrue(app.staticTexts["Ancora nessun viaggio"].waitForExistence(timeout: 5))
+        app.terminate()
+
+        app.launch()
+        XCTAssertTrue(waiting.waitForExistence(timeout: 10), app.debugDescription)
+        drive(18, seconds: 10)
+        XCTAssertFalse(waiting.exists, "above 10 km/h the average runs")
+        XCTAssertTrue(app.buttons["Reset"].isEnabled)
+        // Braking again doesn't stop it: the wait is only for the first time.
+        drive(0, seconds: 4)
+        XCTAssertFalse(waiting.exists)
+        app.buttons["Termina"].tap()
+        app.buttons.matching(identifier: "Termina").allElementsBoundByIndex.last?.tap()
+        XCTAssertTrue(app.navigationBars["Riepilogo"].waitForExistence(timeout: 5))
+    }
+
     @MainActor
     func testVehicleSettingsCalibrationAndReplay() {
         let app = XCUIApplication()

@@ -266,14 +266,50 @@ struct TripChecks {
         }
         precondition(abs((window.average(at: date(7)) ?? 0) - (100.6 + 101.8 + 101.4 + 100.9 + 101.2 + 101.5) / 6) < 1e-9)
         precondition(window.average(at: date(6.6)) != nil, "a tick just before the newest fix still reads the speed")
-        precondition(window.average(at: date(11)) == nil, "older than 3 s")
+        precondition(window.average(at: date(13)) == nil, "older than 5 s")
         window.ingest(speed(8, 100, accuracy: 3), now: date(8))
-        precondition(window.average(at: date(8)) == nil, "a known but poor speed accuracy resets the window")
+        precondition(window.average(at: date(8)) != nil, "one rough fix doesn't throw away the good ones")
+        window.ingest(speed(9, 0), now: date(9))
+        precondition(window.average(at: date(9)) == nil, "stopped")
+        // 65 km/h on cruise control while iOS gives a rough speed, or none, for the whole drive.
+        for accuracy in [3.0, -1.0] {
+            var rough = SpeedWindow()
+            for t in 0...60 {
+                let drift = Double(t % 3) * 0.000004
+                let fix = CLLocation(
+                    coordinate: .init(latitude: 44 + Double(t) * 65 / 3.6 / 111_111 + drift, longitude: 11), altitude: 0,
+                    horizontalAccuracy: 8, verticalAccuracy: 5, course: 0, courseAccuracy: 1,
+                    speed: accuracy < 0 ? -1 : 25, speedAccuracy: accuracy, timestamp: date(Double(t)))
+                rough.ingest(fix, now: date(Double(t) + 4))
+                if t > 5 { precondition(abs((rough.average(at: date(Double(t))) ?? 0) - 65) < 1, "same drive as the average") }
+            }
+        }
+        var still = SpeedWindow()
+        for t in 0...60 {
+            still.ingest(
+                CLLocation(
+                    coordinate: .init(latitude: 44 + Double(t % 4) * 0.00001, longitude: 11), altitude: 0, horizontalAccuracy: 8,
+                    verticalAccuracy: 5, course: -1, courseAccuracy: -1, speed: -1, speedAccuracy: -1, timestamp: date(Double(t))),
+                now: date(Double(t)))
+            precondition(still.average(at: date(Double(t))) == nil, "GPS noise in a parked car is not a speed")
+        }
+        // CarPlay connects five minutes before leaving: the average must not count them.
+        var car = Trip(start: start)
+        car.parked = true
+        precondition(!car.reset(at: date(60), event: UUID()), "nothing to reset yet")
+        car = try JSONDecoder().decode(Trip.self, from: JSONEncoder().encode(car))
+        precondition(car.parked == true, "a relaunch keeps waiting")
+        car.depart(at: date(300))
+        for t in 300...360 { car.ingest(point(Double(t), 44 + Double(t - 300) * 0.0002), now: date(Double(t))) }
+        let drive = TripSummary(trip: car, ended: date(360)).total
+        precondition(drive.start == date(300) && abs((drive.average ?? 0) - 80) < 1 && car.start == start)
         // Unknown accuracy (-1, as the Simulator and some device fixes report) is usable.
         var unknown = SpeedWindow()
         for t in 10...13 { unknown.ingest(speed(t, 50, accuracy: -1), now: date(Double(t))) }
         precondition(abs((unknown.average(at: date(13)) ?? 0) - 50) < 1e-9)
-        print("OK · soglia, cinque minuti, interruzione, riarmo, Reset, persistenza, pneumatici, dieci punti e media GPS di 5 s")
+        print(
+            "OK · soglia, cinque minuti, interruzione, riarmo, Reset, persistenza, pneumatici, dieci punti media GPS di 5 s e partenza sopra i 10 km/h"
+        )
         print("OK · saluti, distanza, sosta, campioni anomali, Reset, perdita GPS e ripristino")
         try await CatalogChecks.run()
     }

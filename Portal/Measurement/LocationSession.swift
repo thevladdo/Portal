@@ -83,7 +83,7 @@ final class LocationSession: NSObject, @preconcurrency CLLocationManagerDelegate
             preferences.bool(forKey: "portal.carConnected") && !preferences.bool(forKey: "portal.carStopped") && !canMeasure
         if !canMeasure { speeds = SpeedWindow(); gateFix = nil }
         if trip == nil && canMeasure && preferences.bool(forKey: "portal.carConnected") && !preferences.bool(forKey: "portal.carStopped") {
-            start(.automatic)
+            start(.automatic, parked: true)
             preferences.set(true, forKey: "portal.carOwned")
         }
         if trip == nil {
@@ -99,7 +99,6 @@ final class LocationSession: NSObject, @preconcurrency CLLocationManagerDelegate
 
     func calibrate(_ active: Bool) {
         calibrating = active
-        speeds = SpeedWindow()
         syncPermission()
     }
     func carConnected() {
@@ -185,7 +184,7 @@ final class LocationSession: NSObject, @preconcurrency CLLocationManagerDelegate
             if let time = trip.lastFix, !trip.interrupted { _ = general.sample(totalMeters: trip.intervalMeters, at: time) }
             alerts.sync(
                 shown(general, total: trip.intervalMeters), name: String(localized: "Automatica · GPS"), session: session, inSection: false,
-                estimated: extra != nil, meters: trip.intervalMeters + (extra ?? 0))
+                estimated: extra != nil, meters: trip.intervalMeters + (extra ?? 0), parked: trip.parked == true)
         } else {
             alerts.sync(nil, name: "", session: nil, inSection: false)
         }
@@ -227,11 +226,12 @@ final class LocationSession: NSObject, @preconcurrency CLLocationManagerDelegate
         estimateTask?.cancel()
         estimateTask = nil
     }
-    func start(_ mode: MeasurementMode) {
+    func start(_ mode: MeasurementMode, parked: Bool = false) {
         guard canMeasure, trip == nil else { return }
         restored = false
         trip = Trip(start: .now)
         trip?.mode = mode
+        if parked { trip?.parked = true }
         gateFix = nil
         if mode == .automatic { trip?.automaticSessionID = UUID() } else { trip?.pace = RouteMeasure(start: .now, initialMeters: 0) }
         refreshRoute()
@@ -283,8 +283,9 @@ final class LocationSession: NSObject, @preconcurrency CLLocationManagerDelegate
         preferences.removeObject(forKey: "portal.disconnectDeadline")
         trip.closeRoute(at: end, meters: trip.totalMeters, partial: true)
         let summary = TripSummary(trip: trip, ended: end)
-        lastSummary = summary
-        var save = preferences.bool(forKey: "portal.keepHistory")
+        // Connected and disconnected without driving: nothing to show or keep.
+        lastSummary = trip.parked == true ? nil : summary
+        var save = preferences.bool(forKey: "portal.keepHistory") && trip.parked != true
         #if DEBUG
             if isDemo { save = false }
         #endif
@@ -332,11 +333,15 @@ final class LocationSession: NSObject, @preconcurrency CLLocationManagerDelegate
         var crossing: Date?
         let catalogNow = catalog.active
         for fix in locations {
-            if calibrating { speeds.ingest(fix, now: now) }
+            speeds.ingest(fix, now: now)
             lastLocation = fix
             if fix.speed >= 0 { current = (fix.speed * 3.6, fix.timestamp) }
             if markedEntry != nil, (0...18).contains(fix.horizontalAccuracy), fix.timestamp > (markTrack.last?.time ?? .distantPast) {
                 markTrack.append(Reading(fix))
+            }
+            if trip?.parked == true {
+                guard (speeds.average(at: fix.timestamp) ?? 0) > 10 else { continue }
+                trip?.depart(at: fix.timestamp)
             }
             let previous = trip?.lastFix
             let meters = trip?.totalMeters ?? 0

@@ -150,6 +150,8 @@ A Shortcuts automation can start Portal when the iPhone connects to the car. You
 2. Add **Start Portal with CarPlay**, then **Open App › Portal**.
 3. If you want it to stop by itself too, create **CarPlay › Disconnects** with **Disconnect Portal from CarPlay**. Portal waits 30 seconds before ending a measurement that CarPlay started. Reconnect in time and the same one goes on.
 
+The average starts the first time you go above 10 km/h, so the minutes spent parked with the engine on don’t count. Until then the Live Activity says so.
+
 Location has to be set to **Always**, and Live Activities have to be on.
 
 ### Marking gantries
@@ -175,7 +177,7 @@ Drives are saved in a file on the iPhone. If you’d rather keep none, turn savi
 Car speedometers read a little high, and by law never below the true speed. That is why Portal and your dashboard disagree. To make them agree:
 
 1. Open **Settings › Speedometer Calibration** while someone else drives, or with the car on cruise control.
-2. Type the speed on the dashboard and tap **Capture Point**. Portal pairs it with the GPS average of the last 5 seconds.
+2. Type the speed on the dashboard and tap **Capture Point**. Portal pairs it with the GPS average of the last 5 seconds, in whole km/h like the dashboard.
 3. Do it again at a few different speeds, up to 10 points.
 
 Portal fits a percentage plus a fixed margin through your points, the way manufacturers do, and the estimate holds from 10 to 180 km/h. The margin stays between 0 and 4 km/h, as in UN Regulation 39, so a few points at similar speeds can’t tilt the line. If a reading is far from the GPS, Portal asks before saving it. Turn on **Show dashboard values** and the Drive screen, the Live Activity and the history all switch to dashboard speeds. The 130 km/h alert doesn’t: it stays on the true GPS average, because that is what the enforcement system measures.

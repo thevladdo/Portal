@@ -23,5 +23,7 @@ struct RouteAttributes: ActivityAttributes {
         var remaining: Double? = nil
         var progress: Double? = nil
         var started: Date? = nil
+        // Started by CarPlay, waiting for 10 km/h.
+        var parked: Bool? = nil
     }
 }

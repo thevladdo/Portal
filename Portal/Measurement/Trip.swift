@@ -44,10 +44,20 @@ struct Trip: Codable {
     var route: RouteMeasure?
     // Manual mode: the stretch since the last Reset drives the 130 alert and the Live Activity.
     var pace: RouteMeasure?
+    /// Started by CarPlay and still under 10 km/h: nothing is measured until `depart`.
+    var parked: Bool?
     private var anchor: Reading?
     private var previous: Reading?
 
     init(start: Date) { self.start = start; intervalStart = start }
+
+    /// When the measurement began: later than `start` if the car stood still first.
+    var began: Date { intervals.first?.start ?? intervalStart }
+
+    mutating func depart(at date: Date) {
+        parked = nil
+        intervalStart = date
+    }
 
     mutating func interrupt() {
         if lastFix != nil { partial = true }
@@ -125,7 +135,7 @@ struct Trip: Codable {
 
     @discardableResult
     mutating func reset(at date: Date, event: UUID) -> Bool {
-        guard date >= intervalStart, !intervals.contains(where: { $0.resetEvent == event }),
+        guard parked != true, date >= intervalStart, !intervals.contains(where: { $0.resetEvent == event }),
             intervals.isEmpty || date.timeIntervalSince(intervalStart) >= 0.3
         else { return false }
         var closed = interval(at: date)

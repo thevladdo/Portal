@@ -137,7 +137,7 @@ struct GuideView: View {
         }
         .confirmationDialog("Chiudiamo la misura?", isPresented: $confirmEnd, titleVisibility: .visible) {
             Button("Termina", role: .destructive) {
-                session.finish(); withAnimation(.portalCamera) { summary = true }
+                session.finish(); withAnimation(.portalCamera) { summary = session.lastSummary != nil }
             }
             Button("Continua a misurare", role: .cancel) {}
         }
@@ -270,6 +270,8 @@ struct GuideView: View {
         if let trip = session.trip {
             if !demo && !session.canMeasure {
                 Label(session.authorized ? "Posizione approssimativa" : "Posizione non attiva", systemImage: "location.slash")
+            } else if trip.parked == true {
+                Text("Partiamo sopra i 10 km/h")
             } else if session.restored {
                 Text("Misura ripresa · aspettiamo il GPS")
             } else if estimate(at: date) != nil, let speed = session.lastSpeed {
@@ -304,7 +306,7 @@ struct GuideView: View {
         demo ? nil : session.trip?.estimatedMeters(at: date, speed: session.lastSpeed)
     }
     private func displayedInterval(at date: Date) -> IntervalResult? {
-        guard let trip = session.trip else { return nil }
+        guard let trip = session.trip, trip.parked != true else { return nil }
         // In a tunnel the average continues at the last speed instead of freezing.
         if let extra = estimate(at: date) {
             if let route = trip.route, trip.intervalStart <= route.start {
@@ -448,6 +450,7 @@ struct GuideView: View {
                 }
             }
             .buttonStyle(PortalPrimaryButton(height: 72))
+            .disabled(session.trip?.parked == true)
             if session.trip != nil && !demo {
                 Button {
                     mark = session.markGate()
